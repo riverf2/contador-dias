@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contador de días</title>
+<meta name="claude:search" content="Contador de días en modo oscuro. Eliges una fecha y muestra cuántos días han pasado desde entonces, o cuántos faltan.">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#000;--panel:#1c1c1c;--line:#2a2a2a;--text:#ededed;--muted:#8f8f8f}
+*{box-sizing:inherit;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font:14px/1.5 Geist,system-ui,sans-serif;display:grid;place-items:center;padding:24px}
+main{width:100%;max-width:360px;background:var(--panel);border-radius:16px;padding:24px}
+h1{font-size:15px;font-weight:600}
+#desde{color:var(--muted)}
+.conteo{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px;margin-top:24px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+output{font-size:96px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+#unidad{font-size:18px}
+label{display:block;color:var(--muted);margin:16px 0 6px}
+input{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit}
+input:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Contador de días</h1>
+  <p id="desde"></p>
+  <div class="conteo">
+    <output id="dias" for="fecha"></output>
+    <p id="unidad"></p>
+  </div>
+  <label for="fecha">Cambiar fecha</label>
+  <input type="date" id="fecha">
+</main>
+<script>
+const DEFAULT_DATE = "2026-12-03";
+const $ = id => document.getElementById(id);
+const input = $("fecha");
+
+function render() {
+  const value = input.value || DEFAULT_DATE;
+  const [y, m, d] = value.split("-").map(Number);
+  const now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const start = Date.UTC(y, m - 1, d);
+  const diff = Math.round((today - start) / 86400000);
+  const n = Math.abs(diff);
+  const text = new Date(start).toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+  $("desde").textContent = (diff < 0 ? "Hasta el " : "Desde el ") + text;
+  $("dias").textContent = n;
+  $("unidad").textContent = diff < 0
+    ? (n === 1 ? "día falta" : "días faltan")
+    : (n === 1 ? "día ha pasado" : "días han pasado");
+}
+
+try { input.value = localStorage.getItem("fecha") || DEFAULT_DATE; }
+catch { input.value = DEFAULT_DATE; }
+
+input.addEventListener("input", () => {
+  try { localStorage.setItem("fecha", input.value); } catch {}
+  render();
+});
+
+render();
+setInterval(render, 60000);
+</script>
+</body>
+</html>
